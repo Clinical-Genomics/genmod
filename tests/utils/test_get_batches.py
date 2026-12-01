@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from queue import Queue
 
+import pytest
 from genmod.utils import get_batches
 from genmod.vcf_tools import HeaderParser
 
@@ -261,3 +262,51 @@ def test_get_batches_overlapping_annotations_are_kept_together() -> None:
     # THEN variants linked through overlapping genes are in one batch, in order
     assert [len(batch) for batch in batches] == [3, 1]
     assert list(batches[0]) == ["1_1_A_G", "1_2_A_G", "1_3_A_G"]
+
+
+def test_get_batches_keeps_nonsymbolic_svs_with_distinct_svlen() -> None:
+    # GIVEN two non-symbolic SV calls sharing CHROM, POS, REF, ALT in the same gene
+    batch_queue: Queue = Queue()
+    variants = [
+        get_variant_line(
+            chrom="chr1",
+            pos="66265",
+            ref="N",
+            alt="A",
+            info="SVTYPE=INS;SVLEN=250;Annotation=OR4F5",
+        ),
+        get_variant_line(
+            chrom="chr1",
+            pos="66265",
+            ref="N",
+            alt="A",
+            info="SVTYPE=INS;SVLEN=251;Annotation=OR4F5",
+        ),
+    ]
+    header = HeaderParser()
+    header.parse_header_line("#{0}".format(HEADER))
+
+    # WHEN creating batches
+    get_batches(variants=variants, batch_queue=batch_queue, header=header)
+    batch = batch_queue.get()
+
+    # THEN both SVs are kept in the batch under distinct variant ids
+    assert list(batch) == ["chr1_66265_N_A_SVLEN250", "chr1_66265_N_A_SVLEN251"]
+
+
+def test_get_batches_warns_on_duplicate_variant_id(caplog: pytest.LogCaptureFixture) -> None:
+    # GIVEN two records in the same batch that resolve to the same variant id
+    batch_queue: Queue = Queue()
+    variants = [
+        get_variant_line(pos="10", ref="A", alt="G", info="Annotation=ADK"),
+        get_variant_line(pos="10", ref="A", alt="G", info="Annotation=ADK"),
+    ]
+    header = HeaderParser()
+    header.parse_header_line("#{0}".format(HEADER))
+
+    # WHEN creating batches
+    with caplog.at_level("WARNING"):
+        get_batches(variants=variants, batch_queue=batch_queue, header=header)
+
+    # THEN a warning is logged naming the colliding variant id
+    assert any("1_10_A_G" in record.message for record in caplog.records)

@@ -131,3 +131,31 @@ def test_annotate_models_same_pos_sv_keeps_distinct_end_variants():
 
     assert len(output_variants) == 2
     assert {variant["info_dict"].get("END") for variant in output_variants} == {"1001", "101"}
+
+
+def test_annotate_models_same_pos_nonsymbolic_sv_keeps_distinct_svlen_variants(tmp_path):
+    """Test that same-position non-symbolic SV records with distinct SVLEN are not collapsed."""
+    vcf_path = tmp_path / "nonsymbolic_sv.vcf"
+    vcf_path.write_text(
+        "##fileformat=VCFv4.2\n"
+        '##FILTER=<ID=PASS,Description="All filters passed">\n'
+        '##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">\n'
+        '##INFO=<ID=SVLEN,Number=A,Type=Integer,Description="Length of structural variant">\n'
+        '##INFO=<ID=SVTYPE,Number=1,Type=String,Description="Type of structural variant">\n'
+        '##INFO=<ID=Annotation,Number=.,Type=String,Description="Annotated feature">\n'
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tproband\tfather\tmother\n"
+        "chr1\t66265\t0\tN\tA\t.\tPASS\tSVTYPE=INS;SVLEN=250;Annotation=OR4F5\tGT\t0/1\t0/1\t0/0\n"
+        "chr1\t66265\t1\tN\tA\t.\tPASS\tSVTYPE=INS;SVLEN=251;Annotation=OR4F5\tGT\t0/1\t0/0\t0/1\n"
+    )
+
+    runner = CliRunner()
+    result = runner.invoke(models_command, [str(vcf_path), "-f", FAMILY_FILE])
+
+    assert result.exit_code == 0
+
+    out_vcf = tmp_path / "out.vcf"
+    out_vcf.write_bytes(result.stdout_bytes)
+    output_variants = list(generate_variants_from_file(str(out_vcf)))
+
+    assert len(output_variants) == 2
+    assert {variant["info_dict"].get("SVLEN") for variant in output_variants} == {"250", "251"}
