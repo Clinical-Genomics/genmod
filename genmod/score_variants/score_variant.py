@@ -31,7 +31,7 @@ def get_plugin_score(
     # This is the score function for this plugin
     score_function = config_parser.score_functions[plugin_name]
 
-    # Score is allways a number
+    # Score is always a number
     values = plugin.get_typed_values(variant_dict=variant, csq_format=csq_format)
     if values and plugin.record_rule in ("min", "max") and plugin.record_rule_on == "score":
         # record_rule_on = score: pick the annotation with the min/max score, not value
