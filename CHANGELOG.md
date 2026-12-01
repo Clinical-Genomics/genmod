@@ -10,6 +10,7 @@ Try to use the following format:
 
 ## [unreleased]
 ### Fixed
+- Include `END`/`SVLEN` in `get_variant_id` for non-symbolic SVs carrying `SVTYPE`/`SVLEN` in INFO, prefer `SVLEN` when `END` equals `POS`, and log a warning when a duplicate variant id overwrites a record in a batch ([#213](https://github.com/Clinical-Genomics/genmod/issues/213))
 - `genmod score --skip_plugin_check` no longer crashes with `UnboundLocalError: csq_column` when a rank model scores a CSQ column that is missing from the VEP annotation. The column is scored as not reported ([#238](https://github.com/Clinical-Genomics/genmod/pull/238))
 
 ## [3.13.0]

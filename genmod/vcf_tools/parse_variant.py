@@ -48,9 +48,10 @@ def get_variant_id(variant_dict):
     """Build a variant id
 
     Build CHROM_POS_REF_ALT and sanitize ALT by stripping '<>[]:'.
-    For structural variants with symbolic ALT values (for example <DEL>),
-    append _END{END} when END is available. If END is missing but SVLEN is
-    present, append _SVLEN{SVLEN} instead.
+    For structural variants (symbolic ALT values or SVTYPE/SVLEN in INFO),
+    append _END{END} when END differs from POS, or _SVLEN{SVLEN} when SVLEN
+    is present (falling back to _END{END} if END equals POS and SVLEN is
+    missing).
 
     Args:
         variant_dict (dict): A variant dictionary
@@ -68,15 +69,17 @@ def get_variant_id(variant_dict):
     alt = "".join(c for c in alt_raw if c not in bad_chars)
     base_id = "_".join([chrom, pos, ref, alt])
 
-    # For SVs with symbolic ALT values, we append END/SVLEN if present to reduce id collisions
-    if "<" in alt_raw or ">" in alt_raw:
-        info = variant_dict.get("info_dict", {})
+    # For SVs (symbolic ALT or SVTYPE/SVLEN in INFO), append END/SVLEN to reduce id collisions
+    info = variant_dict.get("info_dict", {})
+    if "<" in alt_raw or ">" in alt_raw or info.get("SVTYPE") or info.get("SVLEN"):
         end = info.get("END")
         svlen = info.get("SVLEN")
-        if end:
+        if end and end != pos:
             return "{}_END{}".format(base_id, end)
         if svlen:
             return "{}_SVLEN{}".format(base_id, svlen)
+        if end:
+            return "{}_END{}".format(base_id, end)
 
     return base_id
 

@@ -172,6 +172,11 @@ def get_batches(
                     current_features = current_features.union(new_features)
 
                 # Add variant to batch
+                if variant_id in batch:
+                    logger.warning(
+                        "Duplicate variant id %s in batch; overwriting previous variant",
+                        variant_id,
+                    )
                 batch[variant_id] = variant
 
     if current_chrom is not None:
