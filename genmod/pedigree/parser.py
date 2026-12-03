@@ -88,7 +88,7 @@ class FamilyParser:
         for line in lines:
             if line.startswith("#"):
                 header = self._split_alternative_line(line[1:])
-                logger.debug(f"Alternative header found: {line}")
+                logger.debug("Alternative header found")
             elif line.strip():
                 if not header:
                     raise WrongLineFormat(
