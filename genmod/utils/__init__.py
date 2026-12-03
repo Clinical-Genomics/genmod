@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
 
-from .check_individuals import check_individuals
 from .get_batches import get_batches
 from .get_features import (
     INTERESTING_SO_TERMS,
@@ -37,7 +36,6 @@ EXONIC_SO_TERMS = {
 }
 
 __all__ = [
-    "check_individuals",
     "get_batches",
     "ConsequenceSource",
     "get_annotated_genes",

@@ -18,8 +18,7 @@ import queue
 from multiprocessing import Process, queues
 from typing import Any, Optional, Union
 
-from ped_parser import Family
-
+from genmod.pedigree import Family
 from genmod.vcf_tools import get_genotypes
 
 from .fix_variant import make_print_version
