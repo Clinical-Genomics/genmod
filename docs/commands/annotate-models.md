@@ -85,7 +85,7 @@ A variant belongs to the genes (the `Gene` field of the `CSQ` annotation) of its
 
 ### snpeff ###
 
-This flag tell genmod that the variants are annotated with [SnpEff](https://pcingola.github.io/SnpEff/), in the `ANN` field of the [VCF annotation format](http://snpeff.sourceforge.net/VCFannotationformat_v1.0.pdf).
+This flag tells genmod that the variants are annotated with [SnpEff](https://pcingola.github.io/SnpEff/), in the `ANN` field of the [VCF annotation format](http://snpeff.sourceforge.net/VCFannotationformat_v1.0.pdf).
 It works like `--vep`: a variant belongs to the `Gene_ID` of its annotations with a genic `Annotation`. An `intergenic_region` annotation, where `Gene_ID` names the closest genes, does not make the variant part of a gene.
 `--vep` and `--snpeff` can not be used together.
 
