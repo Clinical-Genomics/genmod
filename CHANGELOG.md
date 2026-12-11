@@ -13,6 +13,7 @@ Try to use the following format:
 - `record_rule_on = value | score` plugin option for numeric (`integer`/`float`) plugins. With `record_rule_on = score` the `record_rule` (`min`/`max`) chooses between several annotation values by their score instead of by the value itself. The default, `value`, keeps the existing behaviour ([#239](https://github.com/Clinical-Genomics/genmod/pull/239))
 
 ### Fixed
+- A phased singleton's *cis* compound pairs are no longer annotated as `AR_comp`: `check_genetic_models` now runs `check_compounds` for single-sample families instead of setting `AR_comp` on every candidate pair, so the phase set from #197 applies there too ([#244](https://github.com/Clinical-Genomics/genmod/issues/244))
 - Docs no longer say that string rules choose by "priority / score"; they choose by `priority` ([#239](https://github.com/Clinical-Genomics/genmod/pull/239))
 - `genmod score --skip_plugin_check` no longer crashes with `UnboundLocalError: csq_column` when a rank model scores a CSQ column that is missing from the VEP annotation. The column is scored as not reported ([#238](https://github.com/Clinical-Genomics/genmod/pull/238))
 
