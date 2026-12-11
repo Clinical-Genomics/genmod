@@ -1,63 +1,99 @@
-"""Tests for compound annotation in check_genetic_models."""
+"""Compound pairs in single-sample families, with and without phasing"""
+
+from typing import Optional
 
 from genmod.annotate_models.genetic_models import check_genetic_models
+from genmod.pedigree import FamilyParser
 from genmod.vcf_tools import Genotype
-from ped_parser import FamilyParser
 
-SINGLETON_AFFECTED = [
+SINGLETON_PED = [
     "#FamilyID\tSampleID\tFather\tMother\tSex\tPhenotype\n",
     "1\tproband\t0\t0\t1\t2\n",
 ]
 
 
-def make_variant(gt: str, ps: str = None) -> dict:
-    """Build a minimal variant in gene ABC for the sample 'proband'."""
-    sample_field = gt if ps is None else f"{gt}:{ps}"
+def make_variant(gt: str, ps: Optional[str] = None) -> dict:
+    """Return a variant in gene GENE1 with the given call for the proband, optionally with a PS"""
     return {
         "CHROM": "1",
-        "annotation": {"ABC"},
+        "annotation": {"GENE1"},
         "FORMAT": "GT" if ps is None else "GT:PS",
-        "proband": sample_field,
+        "proband": gt if ps is None else f"{gt}:{ps}",
         "genotypes": {"proband": Genotype(GT=gt)},
     }
 
 
-def annotate_pair(variant_1: dict, variant_2: dict, phased: bool) -> dict:
-    families = FamilyParser(SINGLETON_AFFECTED).families
-    batch = {"var_1": variant_1, "var_2": variant_2}
+def run_models(variant_1: dict, variant_2: dict, phased: bool) -> dict:
+    """Check the genetic models of two variants in the singleton and return the batch"""
+    families = FamilyParser(SINGLETON_PED).families
+    batch = {"variant_1": variant_1, "variant_2": variant_2}
     check_genetic_models(batch, families, phased=phased)
     return batch
 
 
-def assert_compound(batch: dict, expected: bool):
-    for variant_id, other_id in (("var_1", "var_2"), ("var_2", "var_1")):
+def assert_compound_pair(batch: dict, expected: bool):
+    """Assert whether the two variants are annotated as an AR compound pair"""
+    for variant_id, other_id in (("variant_1", "variant_2"), ("variant_2", "variant_1")):
         variant = batch[variant_id]
         assert variant["inheritance_models"]["1"]["AR_comp"] is expected
         assert (other_id in variant["compounds"]["1"]) is expected
 
 
 def test_singleton_unphased_pair_is_compound():
-    batch = annotate_pair(make_variant("0/1"), make_variant("0/1"), phased=False)
-    assert_compound(batch, expected=True)
+    # GIVEN an affected singleton heterozygous for two unphased variants in the same gene
+    variant_1 = make_variant("0/1")
+    variant_2 = make_variant("0/1")
+
+    # WHEN checking the genetic models
+    batch = run_models(variant_1, variant_2, phased=False)
+
+    # THEN the variants are an AR compound pair
+    assert_compound_pair(batch, expected=True)
 
 
 def test_singleton_phased_cis_pair_is_not_compound():
-    batch = annotate_pair(make_variant("0|1", ps="100"), make_variant("0|1", ps="100"), phased=True)
-    assert_compound(batch, expected=False)
+    # GIVEN an affected singleton with both variants on the same haplotype in the same phase set
+    variant_1 = make_variant("0|1", ps="100")
+    variant_2 = make_variant("0|1", ps="100")
+
+    # WHEN checking the genetic models with phasing
+    batch = run_models(variant_1, variant_2, phased=True)
+
+    # THEN the variants are not an AR compound pair
+    assert_compound_pair(batch, expected=False)
 
 
 def test_singleton_phased_trans_pair_is_compound():
-    batch = annotate_pair(make_variant("0|1", ps="100"), make_variant("1|0", ps="100"), phased=True)
-    assert_compound(batch, expected=True)
+    # GIVEN an affected singleton with the variants on different haplotypes in the same phase set
+    variant_1 = make_variant("0|1", ps="100")
+    variant_2 = make_variant("1|0", ps="100")
+
+    # WHEN checking the genetic models with phasing
+    batch = run_models(variant_1, variant_2, phased=True)
+
+    # THEN the variants are an AR compound pair
+    assert_compound_pair(batch, expected=True)
 
 
 def test_singleton_phased_different_phase_sets_is_compound():
-    batch = annotate_pair(make_variant("0|1", ps="100"), make_variant("0|1", ps="200"), phased=True)
-    assert_compound(batch, expected=True)
+    # GIVEN an affected singleton with the variants in different phase sets
+    variant_1 = make_variant("0|1", ps="100")
+    variant_2 = make_variant("0|1", ps="200")
+
+    # WHEN checking the genetic models with phasing
+    batch = run_models(variant_1, variant_2, phased=True)
+
+    # THEN the phase between the variants is unknown, so they are an AR compound pair
+    assert_compound_pair(batch, expected=True)
 
 
 def test_singleton_cis_pair_without_phased_flag_is_compound():
-    batch = annotate_pair(
-        make_variant("0|1", ps="100"), make_variant("0|1", ps="100"), phased=False
-    )
-    assert_compound(batch, expected=True)
+    # GIVEN an affected singleton with both variants on the same haplotype in the same phase set
+    variant_1 = make_variant("0|1", ps="100")
+    variant_2 = make_variant("0|1", ps="100")
+
+    # WHEN checking the genetic models without phasing
+    batch = run_models(variant_1, variant_2, phased=False)
+
+    # THEN the phase is ignored, so the variants are an AR compound pair
+    assert_compound_pair(batch, expected=True)

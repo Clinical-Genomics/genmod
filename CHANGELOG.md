@@ -9,6 +9,41 @@ Please add a new candidate release at the top after changing the latest one. Fee
 Try to use the following format:
 
 ## [unreleased]
+### Added
+- `record_rule_on = value | score` plugin option for numeric (`integer`/`float`) plugins. With `record_rule_on = score` the `record_rule` (`min`/`max`) chooses between several annotation values by their score instead of by the value itself. The default, `value`, keeps the existing behaviour ([#239](https://github.com/Clinical-Genomics/genmod/pull/239))
+
+### Fixed
+- Docs no longer say that string rules choose by "priority / score"; they choose by `priority` ([#239](https://github.com/Clinical-Genomics/genmod/pull/239))
+- `genmod score --skip_plugin_check` no longer crashes with `UnboundLocalError: csq_column` when a rank model scores a CSQ column that is missing from the VEP annotation. The column is scored as not reported ([#238](https://github.com/Clinical-Genomics/genmod/pull/238))
+- Compound check was skipped for single-sample families, so cis pairs (same PS) in phased singletons were annotated as `AR_comp` (([#246](https://github.com/Clinical-Genomics/genmod/pull/246)))
+
+## [3.13.0]
+### Added
+- Documented rank model interval bounds (`lower` inclusive, `upper` exclusive) ([#206](https://github.com/Clinical-Genomics/genmod/issues/206)) and `&` as the separator for multiple VEP consequences ([#205](https://github.com/Clinical-Genomics/genmod/issues/205)) in the score variants docs
+- A `RELEASE.md` instruction for creating releases ([#210](https://github.com/Clinical-Genomics/genmod/pull/210))
+
+### Changed
+- Added type hints to `get_file_handle`, which reads gzipped files with `gzip.open` in text mode instead of the deprecated `codecs` reader
+- Removed an unreachable duplicate `##fileformat` branch (`filedate` was never set) in `HeaderParser.print_header`
+- `genmod models` now adds its INFO headers with the shared `add_*_header` helpers, and `add_model_score_header` now describes ModelScore as it is written (`Number=.`, `Type=String`, `family_id:score` pairs, previously `Number=1`, `Type=Integer`)
+- Removed the unused `analyze` and `summarize_variants` command modules (not registered in the CLI and depending on the missing `vcf_parser` package)
+- Added type hints to `add_metadata`, `print_headers`, `print_variant` and `sort_variants` and their modules. `add_metadata` no longer has the unused `version` and `command_line_string` arguments and rejects metadata types other than `info`, `print_variant` raises a `ValueError` when given neither a line nor a dictionary, and `sort_variants` rejects unknown sort modes instead of running plain `sort`
+- Added type hints to `get_batches`, which no longer has the unused `results_queue` argument and returns no `None` chromosome for a VCF without variants
+- Moved `check_individuals` from `genmod.utils` to `genmod.pedigree.check_individuals_in_vcf`, added type hints, and let its error name the individuals missing from the VCF
+- Replaced the unmaintained `ped_parser` dependency (last release 2017, and it pulled in `pytest` for every install) with a `genmod.pedigree` module with the same behaviour for the `ped`, `fam`, `alt`, `cmms` and `mip` family types. Unknown family types and malformed ped lines now raise `ValueError` and `WrongLineFormat` instead of silently reading nothing or raising `SyntaxError`. An individual id that is used more than once (in the same family, or in two families, since ids are matched against the VCF sample names) now raises `PedigreeError` instead of the last line silently winning
+- Removed the unused `six` dependency and the `importlib_resources` backport (`importlib.resources` in the standard library is used instead), and the unused Python 3.7 `importlib_metadata` import fallback
+- Removed the `intervaltree` dependency: region annotation (`genmod annotate --regions`) now uses a small built-in `RegionIndex`, and numeric rank model intervals use `bisect`. Overlapping numeric intervals in a rank model are now an error when the model is loaded, instead of silently using one of them
+- Added `&` to the `MostSevereConsequence` separators in the bundled rank models (`rank_model_cmms_v1.7`, `v1.9`, `genmod_test.v1.5`), so that multiple VEP consequences joined by `&` are all scored with whole-token matching ([#205](https://github.com/Clinical-Genomics/genmod/issues/205))
+- Docs are now built with Zensical instead of mkdocs/mkdocs-material and deployed with the official GitHub Pages actions; bumped GitHub Actions to Node 24 versions ([#220](https://github.com/Clinical-Genomics/genmod/issues/220))
+- Vendored the `Plugin` class and `split_strings` from the unmaintained `extract_vcf` package into `genmod.plugin` and removed the `extract_vcf` dependency. No change in behaviour
+- Replaced the `pytabix` dependency with `pysam`, which ships prebuilt wheels ([#223](https://github.com/Clinical-Genomics/genmod/issues/223)). Minimum supported Python is now 3.11 (3.9 and 3.10 are end-of-life)
+- Refreshed `uv.lock` so it only resolves for Python >= 3.11, and removed the unused `black`/`isort` config and `lint` dependency group ([#221](https://github.com/Clinical-Genomics/genmod/issues/221))
+- **Scoring behaviour change:** `data_type = string` rules in rank models are now matched against whole tokens (the value split on the plugin's `separators`, a trailing VEP `(score)` ignored, for CSQ plugins only the `csq_key` column is searched) instead of as substrings of the raw value. This fixes e.g. `Pathogenic` matching `Likely_pathogenic` and `Conflicting_classifications_of_pathogenicity` ([#87](https://github.com/Clinical-Genomics/genmod/issues/87)). Rank models that relied on substring matching, e.g. a rule `AD` also matching `AD_dn`, will score differently. Set `exact_match = false` on a string plugin to keep the old substring matching for it
+
+### Fixed
+- Compound pairs are no longer missed when a parent has no call (`./.`) for one of the variants, e.g. when the mother is only called for one variant and the father only for the other ([#99](https://github.com/Clinical-Genomics/genmod/issues/99))
+
+## [3.12.0]
 ### Changed
 - Changed to use PS-tag instead of intervals to check for variants in phase with `genmod models --phased` ([#197](https://github.com/Clinical-Genomics/genmod/pull/197))
 - Refactored the implementation of `check_compounds()` to improve maintainability ([#197](https://github.com/Clinical-Genomics/genmod/pull/197))
@@ -16,7 +51,6 @@ Try to use the following format:
 
 ### Fixed
 - Models giving KeyError with `--phased` when variants lack region annotation ([#197](https://github.com/Clinical-Genomics/genmod/pull/197))
-- Compound check was skipped for single-sample families, so cis pairs (same PS) in phased singletons were annotated as `AR_comp`
 
 
 ## [3.11.0]
