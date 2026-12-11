@@ -15,6 +15,7 @@ Try to use the following format:
 ### Fixed
 - Docs no longer say that string rules choose by "priority / score"; they choose by `priority` ([#239](https://github.com/Clinical-Genomics/genmod/pull/239))
 - `genmod score --skip_plugin_check` no longer crashes with `UnboundLocalError: csq_column` when a rank model scores a CSQ column that is missing from the VEP annotation. The column is scored as not reported ([#238](https://github.com/Clinical-Genomics/genmod/pull/238))
+- Compound check was skipped for single-sample families, so cis pairs (same PS) in phased singletons were annotated as `AR_comp` (([#246](https://github.com/Clinical-Genomics/genmod/pull/246)))
 
 ## [3.13.0]
 ### Added
