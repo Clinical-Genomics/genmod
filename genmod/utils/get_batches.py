@@ -12,10 +12,9 @@ from genmod.vcf_tools import (
     get_info_dict,
     get_variant_dict,
     get_variant_id,
-    get_vep_dict,
 )
 
-from .get_features import get_annotation
+from .get_features import ConsequenceSource, get_annotation
 
 logger = logging.getLogger(__name__)
 
@@ -35,7 +34,7 @@ def get_batches(
     variants: Iterable[str],
     batch_queue: BatchQueue,
     header: HeaderParser,
-    vep: bool = False,
+    source: ConsequenceSource | None = None,
     annotation_keyword: str = "Annotation",
 ) -> list[str]:
     """Create variant batches based on their annotation and put them into the batch queue.
@@ -51,7 +50,7 @@ def get_batches(
         variants: The lines of the VCF file (comment lines are skipped)
         batch_queue: A queue where the batches will be put
         header: The parsed VCF header
-        vep: If the variants are annotated with VEP
+        source: If given, take genes from the VEP (CSQ) or SnpEff (ANN) annotations
         annotation_keyword: The INFO key that holds the annotated features
 
     Returns:
@@ -76,7 +75,7 @@ def get_batches(
     nr_of_batches = 0
 
     header_line = header.header
-    vep_header = header.vep_columns
+    annotation_columns = header.annotation_columns(source.info_key) if source else []
     logger.info("Start parsing the variants")
 
     for line in variants:
@@ -85,13 +84,6 @@ def get_batches(
             variant["info_dict"] = get_info_dict(variant["INFO"])
             variant_id = get_variant_id(variant)
             variant["variant_id"] = variant_id
-
-            if vep:
-                variant["vep_info"] = get_vep_dict(
-                    vep_string=variant["info_dict"]["CSQ"],
-                    vep_header=vep_header,
-                    allele=variant["ALT"].split(",")[0],
-                )
 
             logger.debug("Checking variant {0}".format(variant_id))
 
@@ -103,7 +95,10 @@ def get_batches(
             logger.debug("Update new chrom to {0}".format(new_chrom))
 
             new_features = get_annotation(
-                variant=variant, vep=vep, annotation_key=annotation_keyword
+                variant=variant,
+                annotation_key=annotation_keyword,
+                source=source,
+                columns=annotation_columns,
             )
             logger.debug("Adding {0} to variant {1}".format(", ".join(new_features), variant_id))
 
