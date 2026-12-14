@@ -1,5 +1,4 @@
 import pytest
-
 from genmod.annotate_models.models.compound_model import (
     check_compounds,
     get_genotype,
