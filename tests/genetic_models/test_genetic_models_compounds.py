@@ -97,3 +97,63 @@ def test_singleton_cis_pair_without_phased_flag_is_compound():
 
     # THEN the phase is ignored, so the variants are an AR compound pair
     assert_compound_pair(batch, expected=True)
+
+
+def test_singleton_phased_flag_unphased_calls_missing_ps_is_compound():
+    # GIVEN an affected singleton with unphased calls in the same gene with missing PS values
+    variant_1 = make_variant("0/1", ps=".")
+    variant_2 = make_variant("0/1", ps=".")
+
+    # WHEN checking the genetic models with phasing
+    batch = run_models(variant_1, variant_2, phased=True)
+
+    # THEN the phase is unknown, so the variants are an AR compound pair
+    assert_compound_pair(batch, expected=True)
+
+
+def test_singleton_phased_flag_unphased_calls_same_ps_is_compound():
+    # GIVEN an affected singleton with unphased calls in the same gene sharing a PS value
+    variant_1 = make_variant("0/1", ps="100")
+    variant_2 = make_variant("0/1", ps="100")
+
+    # WHEN checking the genetic models with phasing
+    batch = run_models(variant_1, variant_2, phased=True)
+
+    # THEN the phase is unknown, so the variants are an AR compound pair
+    assert_compound_pair(batch, expected=True)
+
+
+def test_singleton_phased_flag_unphased_calls_no_ps_field_is_compound():
+    # GIVEN an affected singleton with unphased calls in the same gene without a PS field
+    variant_1 = make_variant("0/1")
+    variant_2 = make_variant("0/1")
+
+    # WHEN checking the genetic models with phasing
+    batch = run_models(variant_1, variant_2, phased=True)
+
+    # THEN the phase is unknown, so the variants are an AR compound pair
+    assert_compound_pair(batch, expected=True)
+
+
+def test_singleton_phased_flag_phased_calls_missing_ps_is_compound():
+    # GIVEN an affected singleton with phased calls on the same haplotype with missing PS values
+    variant_1 = make_variant("0|1", ps=".")
+    variant_2 = make_variant("0|1", ps=".")
+
+    # WHEN checking the genetic models with phasing
+    batch = run_models(variant_1, variant_2, phased=True)
+
+    # THEN the phase is unknown, so the variants are an AR compound pair
+    assert_compound_pair(batch, expected=True)
+
+
+def test_singleton_phased_flag_one_unphased_call_same_ps_is_compound():
+    # GIVEN an affected singleton with one phased and one unphased call sharing a PS value
+    variant_1 = make_variant("0|1", ps="100")
+    variant_2 = make_variant("0/1", ps="100")
+
+    # WHEN checking the genetic models with phasing
+    batch = run_models(variant_1, variant_2, phased=True)
+
+    # THEN the phase is unknown, so the variants are an AR compound pair
+    assert_compound_pair(batch, expected=True)
