@@ -16,6 +16,7 @@ Try to use the following format:
 - Added `AGENTS.md`, a guide to the code layout, commands and conventions for coding agents, imported by `CLAUDE.md` ([#242](https://github.com/Clinical-Genomics/genmod/pull/242))
 
 ### Fixed
+- A phased singleton's *cis* compound pairs are no longer annotated as `AR_comp`: `check_genetic_models` now runs `check_compounds` for single-sample families instead of setting `AR_comp` on every candidate pair, so the phase set from #197 applies there too ([#244](https://github.com/Clinical-Genomics/genmod/issues/244))
 - Docs no longer say that string rules choose by "priority / score"; they choose by `priority` ([#239](https://github.com/Clinical-Genomics/genmod/pull/239))
 - `genmod score --skip_plugin_check` no longer crashes with `UnboundLocalError: csq_column` when a rank model scores a CSQ column that is missing from the VEP annotation. The column is scored as not reported ([#238](https://github.com/Clinical-Genomics/genmod/pull/238))
 
