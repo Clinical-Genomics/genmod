@@ -1,3 +1,4 @@
+import pytest
 from genmod.annotate_models.models.compound_model import (
     check_compounds,
     get_genotype,
@@ -100,6 +101,32 @@ def test_variants_on_same_allele_false_when_both_phase_sets_missing():
 
     assert get_phase_set(variant_1, "sample") is None
     assert get_phase_set(variant_2, "sample") is None
+    assert variants_on_same_allele("sample", variant_1, variant_2) is False
+
+
+@pytest.mark.parametrize("phase_set", ["", "."])
+def test_variants_on_same_allele_false_when_phase_sets_invalid(phase_set):
+    variant_1 = make_variant(
+        genotypes={"sample": Genotype(**{"GT": "0|1"})},
+        sample_fields={"sample": f"0|1:{phase_set}"},
+    )
+    variant_2 = make_variant(
+        genotypes={"sample": Genotype(**{"GT": "0|1"})},
+        sample_fields={"sample": f"0|1:{phase_set}"},
+    )
+    assert variants_on_same_allele("sample", variant_1, variant_2) is False
+
+
+@pytest.mark.parametrize("gt_1, gt_2", [("0/1", "0/1"), ("0|1", "0/1"), ("0/1", "0|1")])
+def test_variants_on_same_allele_false_when_genotype_unphased(gt_1, gt_2):
+    variant_1 = make_variant(
+        genotypes={"sample": Genotype(**{"GT": gt_1})},
+        sample_fields={"sample": f"{gt_1}:100"},
+    )
+    variant_2 = make_variant(
+        genotypes={"sample": Genotype(**{"GT": gt_2})},
+        sample_fields={"sample": f"{gt_2}:100"},
+    )
     assert variants_on_same_allele("sample", variant_1, variant_2) is False
 
 
