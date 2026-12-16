@@ -11,6 +11,11 @@ SINGLETON_PED = [
     "1\tproband\t0\t0\t1\t2\n",
 ]
 
+HEALTHY_SINGLETON_PED = [
+    "#FamilyID\tSampleID\tFather\tMother\tSex\tPhenotype\n",
+    "1\tproband\t0\t0\t1\t1\n",
+]
+
 
 def make_variant(gt: str, ps: Optional[str] = None) -> dict:
     """Return a variant in gene GENE1 with the given call for the proband, optionally with a PS"""
@@ -23,9 +28,9 @@ def make_variant(gt: str, ps: Optional[str] = None) -> dict:
     }
 
 
-def run_models(variant_1: dict, variant_2: dict, phased: bool) -> dict:
+def run_models(variant_1: dict, variant_2: dict, phased: bool, ped: list = SINGLETON_PED) -> dict:
     """Check the genetic models of two variants in the singleton and return the batch"""
-    families = FamilyParser(SINGLETON_PED).families
+    families = FamilyParser(ped).families
     batch = {"variant_1": variant_1, "variant_2": variant_2}
     check_genetic_models(batch, families, phased=phased)
     return batch
@@ -49,6 +54,18 @@ def test_singleton_unphased_pair_is_compound():
 
     # THEN the variants are an AR compound pair
     assert_compound_pair(batch, expected=True)
+
+
+def test_healthy_singleton_unphased_pair_is_not_compound():
+    # GIVEN a healthy singleton heterozygous for two unphased variants in the same gene
+    variant_1 = make_variant("0/1")
+    variant_2 = make_variant("0/1")
+
+    # WHEN checking the genetic models
+    batch = run_models(variant_1, variant_2, phased=False, ped=HEALTHY_SINGLETON_PED)
+
+    # THEN a healthy individual cannot carry a compound pair, so the variants are not one
+    assert_compound_pair(batch, expected=False)
 
 
 def test_singleton_phased_cis_pair_is_not_compound():
