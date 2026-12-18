@@ -8,6 +8,11 @@ Please add a new candidate release at the top after changing the latest one. Fee
 
 Try to use the following format:
 
+## [3.12.1]
+### Fixed
+- With `genmod models --phased`, compound pairs with unphased calls (`0/1`) or missing PS values (`.`) were treated as being on the same haplotype and lost `AR_comp`. Pairs are now only ruled out when both calls are phased, share a valid PS and are on the same haplotype ([#246](https://github.com/Clinical-Genomics/genmod/pull/246))
+- Compound check was skipped for single-sample families, so cis pairs (same PS) in phased singletons were annotated as `AR_comp` ([#246](https://github.com/Clinical-Genomics/genmod/pull/246))
+
 ## [3.12.0]
 ### Changed
 - Changed to use PS-tag instead of intervals to check for variants in phase with `genmod models --phased` ([#197](https://github.com/Clinical-Genomics/genmod/pull/197))
