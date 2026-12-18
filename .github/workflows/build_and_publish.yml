@@ -43,21 +43,4 @@ jobs:
         push: true
         provenance: mode=max
         sbom: true
-        tags: "clinicalgenomics/genmod:latest, clinicalgenomics/genmod:${{ github.event.release.tag_name }}"
-
-
- deploy-docs:
-    name: Deploy Docs to GitHubIO
-    runs-on: ubuntu-latest
-    steps:
-     - name: Checkout repo
-       uses: actions/checkout@v4
-     - name: Setup environment for docs deployment
-       uses: actions/setup-python@v5
-       with:
-         python-version: 3.x
-     - name: Install mkdocs
-       run: pip install mkdocs mkdocs-material markdown-include
-     - name: Deploy documentation
-       run: mkdocs gh-deploy --force
-
+        tags: "clinicalgenomics/genmod:${{ github.event.release.tag_name }}"
