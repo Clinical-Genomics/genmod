@@ -13,6 +13,7 @@ Try to use the following format:
 - `record_rule_on = value | score` plugin option for numeric (`integer`/`float`) plugins. With `record_rule_on = score` the `record_rule` (`min`/`max`) chooses between several annotation values by their score instead of by the value itself. The default, `value`, keeps the existing behaviour ([#239](https://github.com/Clinical-Genomics/genmod/pull/239))
 
 ### Changed
+- Documented how to make patch releases for older versions (backports) in `RELEASE.md` ([#247](https://github.com/Clinical-Genomics/genmod/pull/247))
 - Added `AGENTS.md`, a guide to the code layout, commands and conventions for coding agents, imported by `CLAUDE.md` ([#242](https://github.com/Clinical-Genomics/genmod/pull/242))
 
 ### Fixed
