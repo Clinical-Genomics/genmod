@@ -3,8 +3,8 @@
 from typing import Optional
 
 from genmod.annotate_models.genetic_models import check_genetic_models
-from ped_parser import FamilyParser
 from genmod.vcf_tools import Genotype
+from ped_parser import FamilyParser
 
 SINGLETON_PED = [
     "#FamilyID\tSampleID\tFather\tMother\tSex\tPhenotype\n",
