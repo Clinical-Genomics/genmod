@@ -185,13 +185,8 @@ def check_genetic_models(variant_batch, families, phased=False, strict=False):
                 variant_2 = variant_batch[pair[1]]
                 # Check that the pair is in the same feature:
                 if variant_1["annotation"].intersection(variant_2["annotation"]):
-                    if len(individuals) == 1:
-                        variant_1["compounds"][family_id].add(pair[1])
-                        variant_2["compounds"][family_id].add(pair[0])
-                        variant_1["inheritance_models"][family_id]["AR_comp"] = True
-                        variant_2["inheritance_models"][family_id]["AR_comp"] = True
                     # We know from check_compound_candidates that all variants are present in all affected
-                    elif check_compounds(variant_1, variant_2, family, phased):
+                    if check_compounds(variant_1, variant_2, family, phased):
                         parents_found = False
                         for individual_id in individuals:
                             individual = individuals[individual_id]

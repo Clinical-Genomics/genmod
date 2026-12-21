@@ -113,12 +113,18 @@ def get_phase_set(variant_dict: dict, sample_id: str) -> Union[str, None]:
     return field_map.get("PS")
 
 
+def is_valid_phase_set(phase_set: Union[str, None]) -> bool:
+    """Return True if the PS value is present, i.e. not None, empty or '.'."""
+    return phase_set not in (None, "", ".")
+
+
 def variants_on_same_allele(individual_id: str, variant_1: dict, variant_2: dict) -> bool:
     """
     Determine if two phased variants are on the same haplotype for a given individual.
 
-    This function assumes that both variants are phased and that the PS (phase set)
-    field is present in the genotype information. Two variants are considered to be
+    If either genotype is unphased or either PS (phase set) value is missing
+    (None, empty or '.'), the phase is unknown and the variants are not considered
+    to be on the same allele. Two variants are considered to be
     on the same allele if they belong to the same phase set and have at least one
     allele in the same haplotype position (allele_1 with allele_1 or allele_2 with allele_2).
 
@@ -134,9 +140,16 @@ def variants_on_same_allele(individual_id: str, variant_1: dict, variant_2: dict
     genotype_1 = get_genotype(variant_1, individual_id)
     genotype_2 = get_genotype(variant_2, individual_id)
 
+    # Phase is only known when both calls are phased ('|') and carry a valid phase set
+    if not (genotype_1.phased and genotype_2.phased):
+        return False
+
     phase_set_1 = get_phase_set(variant_1, individual_id)
     phase_set_2 = get_phase_set(variant_2, individual_id)
-    same_phase = phase_set_1 is not None and phase_set_1 == phase_set_2
+    if not (is_valid_phase_set(phase_set_1) and is_valid_phase_set(phase_set_2)):
+        return False
+
+    same_phase = phase_set_1 == phase_set_2
     overlapping_allele = (
         genotype_1.allele_1 == genotype_2.allele_1 or genotype_1.allele_2 == genotype_2.allele_2
     )
