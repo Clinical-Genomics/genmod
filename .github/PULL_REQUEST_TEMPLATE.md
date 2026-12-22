@@ -14,8 +14,8 @@ uv run genmod models -f examples/recessive_trio.ped -o examples/test_vcf_recessi
 
 <details>
 <summary>Testing docs locally with `uv`</summary>
-1. Build and serve documents: `uv run --group docs mkdocs serve --strict`
-1. Visit [http://127.0.0.1:4000/scout/](http://127.0.0.1:4000/scout/)
+1. Build and serve documents: `uv run --group docs zensical serve --strict`
+1. Visit [http://localhost:4000/genmod/](http://localhost:4000/genmod/)
 </details>
 
 **How to test**:

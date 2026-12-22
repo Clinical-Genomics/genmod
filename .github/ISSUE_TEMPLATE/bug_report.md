@@ -15,11 +15,7 @@ Thank you for taking the time to contribute an issue!
 A clear and concise description of what the bug is.
 
 **To Reproduce**
-Steps to reproduce the behavior:
-1. Go to '...'
-2. Click on '....'
-3. Scroll down to '....'
-4. See error
+Steps to reproduce the behavior, ideally on main or including genmod version, with example data or a clear description of the pipeline generated ones. 
 
 **Expected behavior**
 A clear and concise description of what you expected to happen.
