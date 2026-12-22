@@ -15,10 +15,15 @@ Try to use the following format:
 ### Changed
 - Refactored how VEP annotations are read: `get_vep_dict` is replaced by the format-agnostic `parse_annotations`, `check_vep_annotation` by `get_annotated_genes`, and the per-transcript annotations are no longer kept on each variant while batching. Removed the unused `vep` argument of `VariantAnnotator`. No change in behaviour ([#240](https://github.com/Clinical-Genomics/genmod/pull/240))
 - `record_rule_on = value | score` plugin option for numeric (`integer`/`float`) plugins. With `record_rule_on = score` the `record_rule` (`min`/`max`) chooses between several annotation values by their score instead of by the value itself. The default, `value`, keeps the existing behaviour ([#239](https://github.com/Clinical-Genomics/genmod/pull/239))
+- Issue templates for bug reports and feature requests ([#211](https://github.com/Clinical-Genomics/genmod/pull/211))
+### Changed
+- Added `AGENTS.md`, a guide to the code layout, commands and conventions for coding agents, imported by `CLAUDE.md` ([#242](https://github.com/Clinical-Genomics/genmod/pull/242))
 
 ### Fixed
 - Docs no longer say that string rules choose by "priority / score"; they choose by `priority` ([#239](https://github.com/Clinical-Genomics/genmod/pull/239))
 - `genmod score --skip_plugin_check` no longer crashes with `UnboundLocalError: csq_column` when a rank model scores a CSQ column that is missing from the VEP annotation. The column is scored as not reported ([#238](https://github.com/Clinical-Genomics/genmod/pull/238))
+- Compound check was skipped for single-sample families, so cis pairs (same PS) in phased singletons were annotated as `AR_comp` ([#246](https://github.com/Clinical-Genomics/genmod/pull/246))
+- With `genmod models --phased`, compound pairs with unphased calls (`0/1`) or missing PS values (`.`) were treated as being on the same haplotype and lost `AR_comp`. Pairs are now only ruled out when both calls are phased, share a valid PS and are on the same haplotype ([#246](https://github.com/Clinical-Genomics/genmod/pull/246))
 - `genmod models --vep` and `genmod compound --vep` no longer crash with a `KeyError` on a variant without a `CSQ` annotation, and no longer add an empty gene for a transcript without a `Gene` ([#240](https://github.com/Clinical-Genomics/genmod/pull/240))
 
 ## [3.13.0]
